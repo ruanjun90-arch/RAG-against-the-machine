@@ -3,9 +3,6 @@ name = "rag-against-the-machine"
 version = "0.1.0"
 description = "Project skeleton for RAG-against-the-machine"
 readme = "README.md"
-authors = [
-    { name = "copilot-swe-agent[bot]", email = "198982749+Copilot@users.noreply.github.com" }
-]
 requires-python = ">=3.10"
 dependencies = []
 
