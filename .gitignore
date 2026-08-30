@@ -6,6 +6,7 @@ __pycache__/
 .ruff_cache/
 data/processed/
 data/output/
+data/raw/
 *.bin
 *.safetensors
 .DS_Store

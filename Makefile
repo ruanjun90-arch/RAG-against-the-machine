@@ -4,13 +4,13 @@ install:
 	uv sync
 
 run:
-	uv run python -m rag_against_the_machine
+	uv run python -m student
 
 debug:
-	uv run python -m pdb -m rag_against_the_machine
+	uv run python -m pdb -m student
 
 clean:
-	rm -rf .venv .ruff_cache .pytest_cache build dist *.egg-info
+	rm -rf .venv .ruff_cache .pytest_cache build dist *.egg-info .mypy_cache
 	find . -type d -name "__pycache__" -prune -exec rm -rf {} +
 	find . -type f -name "*.pyc" -delete
 
