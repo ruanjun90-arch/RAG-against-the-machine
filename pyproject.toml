@@ -1,13 +1,17 @@
 [project]
-name = "rag-against-the-machine"
+name = "student"
 version = "0.1.0"
-description = "Project skeleton for RAG-against-the-machine"
+description = "A Rag system for answering questions about codebases"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = []
-
-[project.scripts]
-rag-against-the-machine = "rag_against_the_machine:main"
+dependencies = [
+    "bm25s>=0.3.11",
+    "fire>=0.7.1",
+    "pydantic>=2.13.5",
+    "torch>=2.13.0",
+    "tqdm>=4.70.0",
+    "transformers>=5.16.1",
+]
 
 [tool.ruff]
 target-version = "py310"
@@ -18,5 +22,6 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "ruff>=0.16.1",
+    "flake8>=7.3.0",
+    "mypy>=2.3.1",
 ]

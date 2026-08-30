@@ -15,7 +15,9 @@ clean:
 	find . -type f -name "*.pyc" -delete
 
 lint:
-	uv run ruff check .
+	uv run flake8 .
+	uv run mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 lint-strict:
-	uv run ruff check . --select E,F,W,I,B,UP
+	uv run flake8 .
+	uv run mypy . --strict --ignore-missing-imports
