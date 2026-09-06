@@ -1,8 +1,8 @@
-from student.models import Chunk
-
-
 import re
 import ast
+
+
+from student.models import Chunk
 
 
 def chunk_markdown(
@@ -76,6 +76,7 @@ def chunk_python(
     for i, char in enumerate(content):
         if char == "\n":
             line_offset.append(i + 1)
+    line_offset.append(len(content))
     for node in tree.body:
         start = line_offset[node.lineno - 1]
         end = line_offset[node.end_lineno]

@@ -4,7 +4,7 @@ install:
 	uv sync
 
 run:
-	uv run python -m student
+	uv run python -m student index
 
 debug:
 	uv run python -m pdb -m student

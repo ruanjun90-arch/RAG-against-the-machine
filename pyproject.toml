@@ -13,6 +13,9 @@ dependencies = [
     "transformers>=5.16.1",
 ]
 
+[tool.uv]
+package = true
+
 [tool.ruff]
 target-version = "py310"
 

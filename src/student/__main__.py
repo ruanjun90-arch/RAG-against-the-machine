@@ -1,9 +1,12 @@
 import fire
 
 
+from student.indexer import index as run_index
+
+
 class RagPipeline:
     def index(self, max_chunk_size: int = 2000) -> None:
-        print(f"TODO: indexing with chunk size {max_chunk_size}")
+        run_index(max_chunk_size=max_chunk_size)
 
     def search(self, query: str, k: int = 10) -> None:
         print(f"TODO: searching '{query}' with k={k}")
