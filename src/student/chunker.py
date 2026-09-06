@@ -56,34 +56,71 @@ def chunk_python(
     file_path: str,
     max_chunk_size: int = 2000
 ) -> list[Chunk]:
-    tree = ast.parse(content)
-
     result = []
+    try:
+        tree = ast.parse(content)
+    except SyntaxError:
+        n = 0
+        while n < len(content):
+            mini_chunk = content[n: n + max_chunk_size]
+            result.append(Chunk(
+                content=mini_chunk,
+                file_path=file_path,
+                first_character_index=n,
+                last_character_index=n + len(mini_chunk)
+            ))
+            n += max_chunk_size
+        return result
+
     line_offset = [0]
     for i, char in enumerate(content):
         if char == "\n":
             line_offset.append(i + 1)
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ClassDef):
-            start = line_offset[node.lineno - 1]
-            end = line_offset[node.end_lineno]
-            chunk_text = content[start:end]
+    for node in tree.body:
+        start = line_offset[node.lineno - 1]
+        end = line_offset[node.end_lineno]
+        chunk_text = content[start:end]
+        if len(chunk_text) <= max_chunk_size:
             result.append(Chunk(
                 content=chunk_text,
                 file_path=file_path,
                 first_character_index=start,
                 last_character_index=end
             ))
-        elif isinstance(node, ast.FunctionDef):
-            start = line_offset[node.lineno - 1]
-            end = line_offset[node.end_lineno]
-            chunk_text = content[start:end]
-            result.append(Chunk(
-                content=chunk_text,
-                file_path=file_path,
-                first_character_index=start,
-                last_character_index=end
-            ))
+        elif isinstance(node, ast.ClassDef):
+            for sub_node in node.body:
+                start = line_offset[sub_node.lineno - 1]
+                end = line_offset[sub_node.end_lineno]
+                sub_chunk = content[start:end]
+                if len(sub_chunk) <= max_chunk_size:
+                    result.append(Chunk(
+                        content=sub_chunk,
+                        file_path=file_path,
+                        first_character_index=start,
+                        last_character_index=end
+                    ))
+                else:
+                    n = 0
+                    while (n < len(sub_chunk)):
+                        mini_chunk = sub_chunk[n:n + max_chunk_size]
+                        result.append(Chunk(
+                            content=mini_chunk,
+                            file_path=file_path,
+                            first_character_index=start + n,
+                            last_character_index=start + n + len(mini_chunk)
+                        ))
+                        n += max_chunk_size
+        else:
+            n = 0
+            while (n < len(chunk_text)):
+                mini_chunk = chunk_text[n:n + max_chunk_size]
+                result.append(Chunk(
+                    content=mini_chunk,
+                    file_path=file_path,
+                    first_character_index=start + n,
+                    last_character_index=start + n + len(mini_chunk)
+                ))
+                n += max_chunk_size
     return result
 
 
