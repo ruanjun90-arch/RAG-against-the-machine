@@ -2,6 +2,9 @@ import fire
 
 
 from student.indexer import index as run_index
+from student.searcher import load_chunks, load_index
+from student.searcher import search as run_search
+from student.searcher import search_dataset as run_search_dataset
 
 
 class RagPipeline:
@@ -9,7 +12,11 @@ class RagPipeline:
         run_index(max_chunk_size=max_chunk_size)
 
     def search(self, query: str, k: int = 10) -> None:
-        print(f"TODO: searching '{query}' with k={k}")
+        chunks = load_chunks("data/processed/chunks/chunk.json")
+        retriever = load_index("data/processed/bm25_index")
+        results = run_search(query, chunks, retriever, k=10)
+        for r in results:
+            print(r.model_dump())
 
     def search_dataset(
         self,
@@ -17,7 +24,7 @@ class RagPipeline:
         save_directory: str,
         k: int = 10
     ) -> None:
-        print(f"TODO: saving {save_directory} to {dataset_path}")
+        run_search_dataset(dataset_path, save_directory, k)
 
     def answer(self, query: str, k: int = 10) -> None:
         print(f"TODO: answering '{query}' with k={k}")

@@ -14,7 +14,6 @@ def collect_files(repo_path: str) -> list[str]:
         for filename in filenames:
             if filename.endswith((".py", ".md")):
                 file_paths.append(os.path.join(dirpath, filename))
-    print(file_paths)
     return file_paths
 
 
