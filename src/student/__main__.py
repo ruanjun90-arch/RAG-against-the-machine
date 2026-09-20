@@ -5,6 +5,7 @@ from student.indexer import index as run_index
 from student.searcher import load_chunks, load_index
 from student.searcher import search as run_search
 from student.searcher import search_dataset as run_search_dataset
+from student.evaluater import evaluate as run_evaluate
 
 
 class RagPipeline:
@@ -43,7 +44,12 @@ class RagPipeline:
         k: int = 10,
         max_context_length: int = 2000
     ) -> None:
-        print(f"TODO: evaluating {student_answer_path} with {max_context_length} tokens")
+        run_evaluate(
+            student_answer_path,
+            dataset_path,
+            k,
+            max_context_length
+        )
 
 
 if __name__ == "__main__":
