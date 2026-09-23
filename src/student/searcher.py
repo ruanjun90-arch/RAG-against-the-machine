@@ -68,4 +68,4 @@ def search_dataset(
     save_path = os.path.join(save_directory, filename)
     with open(save_path, "w", encoding="utf-8") as f:
         json.dump(output.model_dump(), f)
-    print(f"Saved reuslts to {save_path}")
+    print(f"Saved results to {save_path}")

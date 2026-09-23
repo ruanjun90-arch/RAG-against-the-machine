@@ -6,6 +6,8 @@ from student.searcher import load_chunks, load_index
 from student.searcher import search as run_search
 from student.searcher import search_dataset as run_search_dataset
 from student.evaluater import evaluate as run_evaluate
+from student.answer import answer as run_answer
+from student.answer import answer_dataset as run_answer_dataset
 
 
 class RagPipeline:
@@ -28,14 +30,14 @@ class RagPipeline:
         run_search_dataset(dataset_path, save_directory, k)
 
     def answer(self, query: str, k: int = 10) -> None:
-        print(f"TODO: answering '{query}' with k={k}")
+        run_answer(query, k=k)
 
     def answer_dataset(
         self,
         student_search_results_path: str,
         save_directory: str
     ) -> None:
-        print(f"TODO: Saving {student_search_results_path} to {save_directory}")
+        run_answer_dataset(student_search_results_path, save_directory)
 
     def evaluate(
         self,
