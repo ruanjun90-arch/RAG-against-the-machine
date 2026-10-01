@@ -2,6 +2,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from tqdm import tqdm
 import json
 import os
+import torch
 
 
 from student.models import StudentSearchResults, StudentSearchResultsAndAnswer, Chunk, MinimalSource, MinimalAnswer
@@ -11,9 +12,21 @@ from student.searcher import search, load_chunks, load_index
 MODEL_NAME = "Qwen/Qwen3-0.6B"
 
 
+def get_device() -> str:
+    if torch.cuda.is_available():
+        return "cuda"
+    elif torch.backends.mps.is_available():
+        return "mps"
+    else:
+        return "cpu"
+
+
 def load_model() -> tuple[AutoTokenizer, AutoModelForCausalLM]:
     tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+    device = get_device()
+    print(f"Using device: {device}")
     model = AutoModelForCausalLM.from_pretrained(MODEL_NAME)
+    model = model.to(device)
     return tokenizer, model
 
 
@@ -75,7 +88,7 @@ def generate_answer(
         truncation=True,
         max_length=2048
     )
-
+    input_ids = input_ids.to(model.device)
     outputs = model.generate(
         input_ids,
         max_new_tokens=128,

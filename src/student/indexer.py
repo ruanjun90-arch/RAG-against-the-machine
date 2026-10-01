@@ -2,7 +2,7 @@ import os
 import json
 import bm25s
 from tqdm import tqdm
-
+import Stemmer
 
 from student.models import Chunk
 from student.chunker import chunk_python, chunk_markdown
@@ -41,6 +41,9 @@ def process_files(
                     relative_path,
                     max_chunk_size
                 )
+
+            for chunk in chunks:
+                chunk.content = f"File: {relative_path}\n{chunk.content}"
             all_chunks.extend(chunks)
         except Exception as e:
             print(f"Warning: Failed to process {file_path}: {e}")
@@ -50,7 +53,8 @@ def process_files(
 
 def build_bm25_index(chunks: list[Chunk]) -> bm25s.BM25:
     corpus = [chunk.content for chunk in chunks]
-    corpus_tokens = bm25s.tokenize(corpus)
+    stemmer = Stemmer.Stemmer("english") 
+    corpus_tokens = bm25s.tokenize(corpus, stemmer=stemmer)
     retriever = bm25s.BM25()
     retriever.index(corpus_tokens)
     return retriever

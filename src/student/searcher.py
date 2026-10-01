@@ -2,7 +2,7 @@ import json
 import bm25s
 import os
 from tqdm import tqdm
-
+import Stemmer
 
 from student.models import Chunk, MinimalSource
 from student.models import RagDataset, MinimalSearchResults, StudentSearchResults
@@ -27,7 +27,8 @@ def search(
     retriever: bm25s.BM25,
     k: int = 10
 ) -> list[MinimalSource]:
-    query_tokens = bm25s.tokenize([query])
+    stemmer = Stemmer.Stemmer("english")
+    query_tokens = bm25s.tokenize([query], stemmer=stemmer)
     results, scores = retriever.retrieve(query_tokens, k=k)
 
     sources = []

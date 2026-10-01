@@ -10,7 +10,7 @@ def chunk_markdown(
     file_path: str,
     max_chunk_size: int = 2000
 ) -> list[Chunk]:
-    chunks = re.split(r'\n(?=# )', content)
+    chunks = re.split(r'\n(?=#{1,4} )', content)
 
     result = []
     offset = 0
