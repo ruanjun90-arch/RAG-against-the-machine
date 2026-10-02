@@ -10,4 +10,4 @@ data/raw/
 *.bin
 *.safetensors
 .DS_Store
-RAG against machine.pdf
+Rag.pdf

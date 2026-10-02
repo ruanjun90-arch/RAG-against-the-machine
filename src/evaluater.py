@@ -1,7 +1,7 @@
 import json
 
 
-from student.models import StudentSearchResults, RagDataset, MinimalSource
+from src.models import StudentSearchResults, RagDataset, MinimalSource
 
 
 def load_student_answer(file_path: str) -> StudentSearchResults:

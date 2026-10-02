@@ -2,7 +2,7 @@ import re
 import ast
 
 
-from student.models import Chunk
+from src.models import Chunk
 
 
 def chunk_markdown(

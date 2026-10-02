@@ -4,8 +4,8 @@ import bm25s
 from tqdm import tqdm
 import Stemmer
 
-from student.models import Chunk
-from student.chunker import chunk_python, chunk_markdown
+from src.models import Chunk
+from src.chunker import chunk_python, chunk_markdown
 
 
 def collect_files(repo_path: str) -> list[str]:
@@ -53,7 +53,7 @@ def process_files(
 
 def build_bm25_index(chunks: list[Chunk]) -> bm25s.BM25:
     corpus = [chunk.content for chunk in chunks]
-    stemmer = Stemmer.Stemmer("english") 
+    stemmer = Stemmer.Stemmer("english")
     corpus_tokens = bm25s.tokenize(corpus, stemmer=stemmer)
     retriever = bm25s.BM25()
     retriever.index(corpus_tokens)

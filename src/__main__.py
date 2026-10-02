@@ -1,13 +1,13 @@
 import fire
 
 
-from student.indexer import index as run_index
-from student.searcher import load_chunks, load_index
-from student.searcher import search as run_search
-from student.searcher import search_dataset as run_search_dataset
-from student.evaluater import evaluate as run_evaluate
-from student.answer import answer as run_answer
-from student.answer import answer_dataset as run_answer_dataset
+from src.indexer import index as run_index
+from src.searcher import load_chunks, load_index
+from src.searcher import search as run_search
+from src.searcher import search_dataset as run_search_dataset
+from src.evaluater import evaluate as run_evaluate
+from src.answer import answer as run_answer
+from src.answer import answer_dataset as run_answer_dataset
 
 
 class RagPipeline:
@@ -55,4 +55,4 @@ class RagPipeline:
 
 
 if __name__ == "__main__":
-    fire.Fire(RagPipeline)
+    fire.Fire(RagPipeline())

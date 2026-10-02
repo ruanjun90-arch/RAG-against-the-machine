@@ -5,8 +5,8 @@ import os
 import torch
 
 
-from student.models import StudentSearchResults, StudentSearchResultsAndAnswer, Chunk, MinimalSource, MinimalAnswer
-from student.searcher import search, load_chunks, load_index
+from src.models import StudentSearchResults, StudentSearchResultsAndAnswer, Chunk, MinimalSource, MinimalAnswer
+from src.searcher import search, load_chunks, load_index
 
 
 MODEL_NAME = "Qwen/Qwen3-0.6B"

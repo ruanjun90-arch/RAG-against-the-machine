@@ -4,10 +4,10 @@ install:
 	uv sync
 
 run:
-	uv run python -m student index
+	uv run python -m src index
 
 debug:
-	uv run python -m pdb -m student
+	uv run python -m pdb -m src
 
 clean:
 	rm -rf .venv .ruff_cache .pytest_cache build dist *.egg-info .mypy_cache

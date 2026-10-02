@@ -4,8 +4,8 @@ import os
 from tqdm import tqdm
 import Stemmer
 
-from student.models import Chunk, MinimalSource
-from student.models import RagDataset, MinimalSearchResults, StudentSearchResults
+from src.models import Chunk, MinimalSource
+from src.models import RagDataset, MinimalSearchResults, StudentSearchResults
 
 
 def load_chunks(file_path: str) -> list[Chunk]:
