@@ -128,7 +128,40 @@ def chunk_python(
                     last_character_index=start + n + len(mini_chunk)
                 ))
                 n += max_chunk_size
-    return result
+    return merge_small_chunks(result, content, max_chunk_size)
+
+
+def merge_small_chunks(
+    chunks: list[Chunk],
+    content: str,
+    max_chunk_size: int
+) -> list[Chunk]:
+    """Merge neighbouring chunks while the merged span fits the limit.
+
+    Args:
+        chunks: Chunks of one file, in order of appearance.
+        content: Full text of that file.
+        max_chunk_size: Maximum number of characters per chunk.
+
+    Returns:
+        A shorter list of larger chunks.
+    """
+    merged: list[Chunk] = []
+    for chunk in chunks:
+        if merged:
+            last = merged[-1]
+            start = last.first_character_index
+            end = chunk.last_character_index
+            if end - start <= max_chunk_size:
+                merged[-1] = Chunk(
+                    content=content[start:end],
+                    file_path=chunk.file_path,
+                    first_character_index=start,
+                    last_character_index=end
+                )
+                continue
+        merged.append(chunk)
+    return merged
 
 
 if __name__ == "__main__":

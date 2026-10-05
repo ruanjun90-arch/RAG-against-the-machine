@@ -17,7 +17,7 @@ def load_ground_truth(dataset_path: str) -> RagDataset:
 
 
 def paths_match(path_a: str, path_b: str) -> bool:
-    return path_a.endswith(path_b) or path_b.endswith(path_a)
+    return path_a == path_b
 
 
 def compute_overlap(source_a: MinimalSource, source_b: MinimalSource) -> float:

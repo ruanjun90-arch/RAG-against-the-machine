@@ -12,7 +12,7 @@ def collect_files(repo_path: str) -> list[str]:
     file_paths: list[str] = []
     for dirpath, dirnames, filenames in os.walk(repo_path):
         for filename in filenames:
-            if filename.endswith((".py", ".md")):
+            if filename.endswith((".py", ".md", ".txt")):
                 file_paths.append(os.path.join(dirpath, filename))
     return file_paths
 
@@ -26,24 +26,24 @@ def process_files(
 
     for file_path in tqdm(file_paths, desc="Processing files"):
         try:
-            relative_path = os.path.relpath(file_path, repo_path)
+            source_path = os.path.relpath(file_path)
             with open(file_path, "r", encoding="utf-8") as f:
                 content = f.read()
             if file_path.endswith(".py"):
                 chunks = chunk_python(
                     content,
-                    relative_path,
+                    source_path,
                     max_chunk_size
                 )
-            elif file_path.endswith(".md"):
+            else:
                 chunks = chunk_markdown(
                     content,
-                    relative_path,
+                    source_path,
                     max_chunk_size
                 )
 
             for chunk in chunks:
-                chunk.content = f"File: {relative_path}\n{chunk.content}"
+                chunk.content = f"File: {source_path}\n{chunk.content}"
             all_chunks.extend(chunks)
         except Exception as e:
             print(f"Warning: Failed to process {file_path}: {e}")
@@ -73,7 +73,7 @@ def save_index(retriever: bm25s.BM25, save_dir: str) -> None:
 
 
 def index(
-    repo_path: str = "data/raw/vllm-0.10.1",
+    repo_path: str = "data/raw",
     max_chunk_size: int = 2000,
     output_dir: str = "data/processed"
 ) -> None:
