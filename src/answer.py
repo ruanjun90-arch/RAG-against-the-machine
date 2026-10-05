@@ -11,6 +11,7 @@ from src.searcher import search, load_chunks, load_index
 
 
 MODEL_NAME = "Qwen/Qwen3-0.6B"
+MAX_CONTEXT_TOKENS = 1500
 
 
 def get_device() -> str:
@@ -23,10 +24,10 @@ def get_device() -> str:
 
 
 def load_model(model_name: str = MODEL_NAME) -> tuple[Any, Any]:
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
     device = get_device()
     print(f"Using device: {device}")
-    model: Any = AutoModelForCausalLM.from_pretrained(MODEL_NAME)
+    model: Any = AutoModelForCausalLM.from_pretrained(model_name)
     model = model.to(device)
     return tokenizer, model
 
@@ -76,12 +77,31 @@ def get_context_from_sources(
     return context_chunks
 
 
+def select_context(
+    context_chunks: list[str],
+    tokenizer: Any,
+    max_tockens: int = MAX_CONTEXT_TOKENS
+) -> list[str]:
+    selected: list[str] = []
+    used = 0
+    for chunk in context_chunks:
+        n_tokens = len(tokenizer.encode(chunk, add_special_tokens=False))
+        if used + n_tokens > max_tockens:
+            break
+        selected.append(chunk)
+        used += n_tokens
+    return selected
+
+
 def generate_answer(
     question: str,
     context_chunks: list[str],
     tokenizer: Any,
     model: Any
 ) -> str:
+    context_chunks = select_context(context_chunks, tokenizer)
+    if not context_chunks:
+        return "No relevant context was found to answer this question."
     prompt = build_prompt(question, context_chunks, tokenizer)
     input_ids = tokenizer.encode(
         prompt,
@@ -92,7 +112,7 @@ def generate_answer(
     input_ids = input_ids.to(model.device)
     outputs = model.generate(
         input_ids,
-        max_new_tokens=128,
+        max_new_tokens=200,
         do_sample=False,
         pad_token_id=tokenizer.eos_token_id,
         repetition_penalty=1.2

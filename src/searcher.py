@@ -28,8 +28,8 @@ def search(
     k: int = 10
 ) -> list[MinimalSource]:
     stemmer = Stemmer.Stemmer("english")
-    query_tokens = bm25s.tokenize([query], stemmer=stemmer)
-    results, scores = retriever.retrieve(query_tokens, k=k)
+    query_tokens = bm25s.tokenize([query], stemmer=stemmer, show_progress=False)
+    results, scores = retriever.retrieve(query_tokens, k=k, show_progress=False)
 
     sources = []
     for idx in results[0]:
