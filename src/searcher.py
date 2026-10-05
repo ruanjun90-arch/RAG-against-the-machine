@@ -54,7 +54,10 @@ def search_dataset(
     dataset = RagDataset(**data)
     all_results = []
     for q in tqdm(dataset.rag_questions, desc="Searching"):
-        sources = search(q.question, chunks, retriever, k=k)
+        try:
+            sources = search(q.question, chunks, retriever, k=k)
+        except ValueError:
+            sources = []
         all_results.append(MinimalSearchResults(
             question_id=q.question_id,
             question=q.question,

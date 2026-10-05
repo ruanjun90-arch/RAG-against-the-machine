@@ -1,5 +1,6 @@
 from transformers import AutoTokenizer, AutoModelForCausalLM
 from tqdm import tqdm
+from typing import Any
 import json
 import os
 import torch
@@ -21,11 +22,11 @@ def get_device() -> str:
         return "cpu"
 
 
-def load_model() -> tuple[AutoTokenizer, AutoModelForCausalLM]:
+def load_model(model_name: str = MODEL_NAME) -> tuple[Any, Any]:
     tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
     device = get_device()
     print(f"Using device: {device}")
-    model = AutoModelForCausalLM.from_pretrained(MODEL_NAME)
+    model: Any = AutoModelForCausalLM.from_pretrained(MODEL_NAME)
     model = model.to(device)
     return tokenizer, model
 
@@ -33,7 +34,7 @@ def load_model() -> tuple[AutoTokenizer, AutoModelForCausalLM]:
 def build_prompt(
     question: str,
     context_chunks: list[str],
-    tokenizer: AutoTokenizer
+    tokenizer: Any
 ) -> str:
     context = "\n\n---\n\n".join(context_chunks)
     message = [
@@ -57,7 +58,7 @@ def build_prompt(
         add_generation_prompt=True,
         enable_thinking=False
     )
-    return prompt
+    return str(prompt)
 
 
 def get_context_from_sources(
@@ -78,8 +79,8 @@ def get_context_from_sources(
 def generate_answer(
     question: str,
     context_chunks: list[str],
-    tokenizer: AutoTokenizer,
-    model: AutoModelForCausalLM
+    tokenizer: Any,
+    model: Any
 ) -> str:
     prompt = build_prompt(question, context_chunks, tokenizer)
     input_ids = tokenizer.encode(
@@ -99,7 +100,7 @@ def generate_answer(
     input_length = len(input_ids[0])
     generated_ids = outputs[0][input_length:]
     answer = tokenizer.decode(generated_ids, skip_special_tokens=True)
-    return answer.strip()
+    return str(answer).strip()
 
 
 def answer(question: str, k: int = 10) -> None:

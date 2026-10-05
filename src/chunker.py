@@ -78,8 +78,11 @@ def chunk_python(
             line_offset.append(i + 1)
     line_offset.append(len(content))
     for node in tree.body:
+        end_lineno = node.end_lineno
+        if end_lineno is None:
+            continue
         start = line_offset[node.lineno - 1]
-        end = line_offset[node.end_lineno]
+        end = line_offset[end_lineno]
         chunk_text = content[start:end]
         if len(chunk_text) <= max_chunk_size:
             result.append(Chunk(
@@ -90,8 +93,11 @@ def chunk_python(
             ))
         elif isinstance(node, ast.ClassDef):
             for sub_node in node.body:
+                sub_end_lineno = sub_node.end_lineno
+                if sub_end_lineno is None:
+                    continue
                 start = line_offset[sub_node.lineno - 1]
-                end = line_offset[sub_node.end_lineno]
+                end = line_offset[sub_end_lineno]
                 sub_chunk = content[start:end]
                 if len(sub_chunk) <= max_chunk_size:
                     result.append(Chunk(
@@ -126,7 +132,11 @@ def chunk_python(
 
 
 if __name__ == "__main__":
-    test_content = "# Installation\nShort section here.\n\n# Configuration\nAlso short.\n\n# Very Long Section\n" + "x" * 3000
+    test_content = (
+        "# Installation\nShort section here.\n\n"
+        "# Configuration\nAlso short.\n\n"
+        "# Very Long Section\n" + "x" * 3000
+    )
 
     result = chunk_markdown(test_content, "test.md", 2000)
     for chunk in result:
