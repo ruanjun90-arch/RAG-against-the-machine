@@ -65,6 +65,9 @@ class RagPipeline:
         except Exception as e:
             print(f"Unexpected error ({type(e).__name__}: {e})")
             return
+        if not results:
+            print("No relevant results found.")
+            return
         for r in results:
             print(r.model_dump())
 

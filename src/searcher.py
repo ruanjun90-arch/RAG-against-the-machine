@@ -48,7 +48,7 @@ def search(
     results, scores = retriever.retrieve(query_tokens, k=k, show_progress=False)
 
     sources = []
-    for idx, score in zip(results[0], score[0]):
+    for idx, score in zip(results[0], scores[0]):
         if score <= 0:
             continue
         chunk = chunks[idx]

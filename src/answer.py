@@ -71,7 +71,7 @@ def build_prompt(
                 f"{context}\n\n"
                 f"Question: {question}\n\n"
                 "Answer the question based ONLY on the context above. "
-                "Be concise and accurate."
+                "Be concise and accurate with complete sentence."
             )
         }
     ]
