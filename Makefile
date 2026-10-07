@@ -1,5 +1,10 @@
 .PHONY: install run debug clean lint lint-strict
 
+ifneq ($(wildcard /goinfre/$(USER)),)
+export UV_CACHE_DIR ?= /goinfre/$(USER)/uv-cache
+export HF_HOME ?= /goinfre/$(USER)/hf-cache
+endif
+
 install:
 	uv sync
 
