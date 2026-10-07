@@ -1,3 +1,5 @@
+"""Search: retrieve the indexed chunks that best match a question."""
+
 import json
 import bm25s
 import os
@@ -9,6 +11,7 @@ from src.models import RagDataset, MinimalSearchResults, StudentSearchResults
 
 
 def load_chunks(file_path: str) -> list[Chunk]:
+    """Load the chunks saved by the indexer, in their indexed order."""
     with open(file_path, "r", encoding="utf-8") as f:
         chunk_data = json.load(f)
     chunks = []
@@ -18,6 +21,7 @@ def load_chunks(file_path: str) -> list[Chunk]:
 
 
 def load_index(index_dir: str) -> bm25s.BM25:
+    """Load the BM25 index saved by the indexer."""
     return bm25s.BM25.load(index_dir)
 
 
@@ -27,6 +31,18 @@ def search(
     retriever: bm25s.BM25,
     k: int = 10
 ) -> list[MinimalSource]:
+    """Retrieve the k chunks that best match a query with BM25.
+
+    Args:
+        query: Question to search for.
+        chunks: The chunks the index was built from, in the same order.
+        retriever: BM25 index over those chunks.
+        k: Number of sources to retrieve.
+
+    Returns:
+        The location of the matching chunks, best match first.
+    """
+    k = min(k, len(chunks))
     stemmer = Stemmer.Stemmer("english")
     query_tokens = bm25s.tokenize([query], stemmer=stemmer, show_progress=False)
     results, scores = retriever.retrieve(query_tokens, k=k, show_progress=False)
@@ -47,6 +63,17 @@ def search_dataset(
     save_directory: str,
     k: int = 10
 ) -> None:
+    """Search every question of a dataset and save the results as JSON.
+
+    The results are written to save_directory under the same file name as
+    the dataset. A question whose search raises ValueError is saved with
+    no retrieved sources.
+
+    Args:
+        dataset_path: Path to the JSON dataset of questions.
+        save_directory: Directory the results file is written to.
+        k: Number of sources to retrieve per question.
+    """
     chunks = load_chunks("data/processed/chunks/chunk.json")
     retriever = load_index("data/processed/bm25_index")
     with open(dataset_path, "r", encoding="utf-8") as f:

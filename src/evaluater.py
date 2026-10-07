@@ -1,3 +1,5 @@
+"""Evaluate search results against the expected sources of a dataset."""
+
 import json
 
 
@@ -5,22 +7,36 @@ from src.models import StudentSearchResults, RagDataset, MinimalSource
 
 
 def load_student_answer(file_path: str) -> StudentSearchResults:
+    """Load a search results JSON file written by search_dataset."""
     with open(file_path, "r", encoding="utf-8") as f:
         data = json.load(f)
     return StudentSearchResults(**data)
 
 
 def load_ground_truth(dataset_path: str) -> RagDataset:
+    """Load a JSON dataset of questions and their expected sources."""
     with open(dataset_path, "r", encoding="utf-8") as f:
         data = json.load(f)
     return RagDataset(**data)
 
 
 def paths_match(path_a: str, path_b: str) -> bool:
+    """Return True if both paths are the same string."""
     return path_a == path_b
 
 
 def compute_overlap(source_a: MinimalSource, source_b: MinimalSource) -> float:
+    """Measure how much two sources overlap, as intersection over union.
+
+    Args:
+        source_a: First character span.
+        source_b: Second character span.
+
+    Returns:
+        The length of the shared span divided by the length of the span
+        covering both, between 0.0 and 1.0. It is 0.0 when the sources are
+        in different files or do not overlap.
+    """
     if not paths_match(source_a.file_path, source_b.file_path):
         return 0.0
 
@@ -43,6 +59,19 @@ def recall_at_k(
     correct: list[MinimalSource],
     k: int
 ) -> float:
+    """Compute the share of expected sources found in the top k results.
+
+    An expected source counts as found when at least one of the first k
+    retrieved sources overlaps it with a score of 0.05 or more.
+
+    Args:
+        retrieved: Retrieved sources, best match first.
+        correct: Expected sources.
+        k: Number of retrieved sources taken into account.
+
+    Returns:
+        The recall between 0.0 and 1.0, or 0.0 when correct is empty.
+    """
     top_k = retrieved[:k]
 
     found = 0
@@ -64,6 +93,18 @@ def evaluate(
     k: int = 10,
     max_context_length: int = 2000
 ) -> None:
+    """Print the average recall@1, 3, 5 and 10 of a search results file.
+
+    Questions that are missing from the dataset, or that have no expected
+    sources there, are left out of the averages.
+
+    Args:
+        student_answer_path: Path to a JSON file written by search_dataset.
+        dataset_path: Path to the JSON dataset holding the expected
+            sources.
+        k: Currently unused; the cutoffs are fixed.
+        max_context_length: Currently unused.
+    """
     source_a = load_student_answer(student_answer_path)
     source_b = load_ground_truth(dataset_path)
 

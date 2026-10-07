@@ -1,3 +1,5 @@
+"""Split source files into chunks that keep their character offsets."""
+
 import re
 import ast
 
@@ -10,6 +12,20 @@ def chunk_markdown(
     file_path: str,
     max_chunk_size: int = 2000
 ) -> list[Chunk]:
+    """Split Markdown (or plain text) along its headings.
+
+    The text is cut before every heading of level 1 to 4. A section that
+    is still too long is cut again before each line starting with "##",
+    and any piece that remains too long is sliced into fixed-size pieces.
+
+    Args:
+        content: Full text of the file.
+        file_path: Path stored in each chunk.
+        max_chunk_size: Maximum number of characters per chunk.
+
+    Returns:
+        The chunks in order of appearance, with offsets into content.
+    """
     chunks = re.split(r'\n(?=#{1,4} )', content)
 
     result = []
@@ -56,6 +72,22 @@ def chunk_python(
     file_path: str,
     max_chunk_size: int = 2000
 ) -> list[Chunk]:
+    """Split Python source along its top-level statements.
+
+    Each top-level statement becomes a chunk. A class that is too long is
+    split into the statements of its body, and anything else that is too
+    long is sliced into fixed-size pieces. Neighbouring chunks are then
+    merged with merge_small_chunks. Source that does not parse is only
+    sliced into fixed-size pieces.
+
+    Args:
+        content: Full text of the file.
+        file_path: Path stored in each chunk.
+        max_chunk_size: Maximum number of characters per chunk.
+
+    Returns:
+        The chunks in order of appearance, with offsets into content.
+    """
     result = []
     try:
         tree = ast.parse(content)
