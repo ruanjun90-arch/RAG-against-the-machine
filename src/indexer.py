@@ -62,7 +62,7 @@ def process_files(
                     source_path,
                     max_chunk_size
                 )
-
+            chunks = [c for c in chunks if c.content.strip()]
             for chunk in chunks:
                 chunk.content = f"File: {source_path}\n{chunk.content}"
             all_chunks.extend(chunks)
