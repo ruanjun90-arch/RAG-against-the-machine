@@ -74,7 +74,7 @@ class RagPipeline:
     def search_dataset(
         self,
         dataset_path: str,
-        save_directory: str,
+        save_directory: str = "data/output/search_results",
         k: int = 10
     ) -> None:
         """Search every question of a dataset and save the results as JSON.
